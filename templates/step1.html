@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Registration - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-user-md"></i> Step 1: Patient Registration</h2>
+        <p>Please provide comprehensive patient information for accurate medical assessment</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 16.67%"></div>
+        </div>
+    </div>
+
+    <form id="registrationForm" class="medical-form">
+        <!-- Personal Information -->
+        <div class="form-section">
+            <h3><i class="fas fa-user"></i> Personal Information</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="age">Age *</label>
+                    <input type="number" id="age" name="age" min="0" max="120" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="location">Current Location *</label>
+                    <input type="text" id="location" name="location" placeholder="City, State, Country" required>
+                </div>
+                <div class="form-group">
+                    <label for="ethnicity">Ethnicity</label>
+                    <select id="ethnicity" name="ethnicity">
+                        <option value="">Select Ethnicity</option>
+                        <option value="asian">Asian</option>
+                        <option value="black">Black/African American</option>
+                        <option value="hispanic">Hispanic/Latino</option>
+                        <option value="white">White/Caucasian</option>
+                        <option value="native_american">Native American</option>
+                        <option value="pacific_islander">Pacific Islander</option>
+                        <option value="mixed">Mixed Race</option>
+                        <option value="other">Other</option>
+                        <option value="prefer_not_to_say">Prefer not to say</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical History -->
+        <div class="form-section">
+            <h3><i class="fas fa-heartbeat"></i> Medical History</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Diabetic *</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="diabetic" value="no" required> No</label>
+                        <label><input type="radio" name="diabetic" value="type1"> Type 1 Diabetes</label>
+                        <label><input type="radio" name="diabetic" value="type2"> Type 2 Diabetes</label>
+                        <label><input type="radio" name="diabetic" value="gestational"> Gestational Diabetes</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Hypertension *</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="hypertension" value="no" required> No</label>
+                        <label><input type="radio" name="hypertension" value="yes"> Yes</label>
+                        <label><input type="radio" name="hypertension" value="borderline"> Borderline</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="blood_group">Blood Group</label>
+                <select id="blood_group" name="blood_group">
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="unknown">Unknown</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Vaccination History -->
+        <div class="form-section">
+            <h3><i class="fas fa-syringe"></i> Vaccination History</h3>
+            <div class="form-group">
+                <label for="vaccine_history">Recent Vaccinations (last 2 years)</label>
+                <textarea id="vaccine_history" name="vaccine_history" rows="3" placeholder="List any recent vaccinations with approximate dates (e.g., COVID-19 booster Dec 2023, Flu shot Oct 2023)"></textarea>
+            </div>
+        </div>
+
+        <!-- Family History -->
+        <div class="form-section">
+            <h3><i class="fas fa-users"></i> Family Medical History</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Family History of Diabetes</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="family_history_diabetes" value="no"> No</label>
+                        <label><input type="radio" name="family_history_diabetes" value="yes"> Yes</label>
+                        <label><input type="radio" name="family_history_diabetes" value="unknown"> Unknown</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Family History of Hypertension</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="family_history_hypertension" value="no"> No</label>
+                        <label><input type="radio" name="family_history_hypertension" value="yes"> Yes</label>
+                        <label><input type="radio" name="family_history_hypertension" value="unknown"> Unknown</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="family_history_other">Other Family Medical History</label>
+                <textarea id="family_history_other" name="family_history_other" rows="3" placeholder="Include: heart disease, cancer, mental health conditions, genetic disorders, etc."></textarea>
+            </div>
+        </div>
+
+        <!-- Lifestyle & Additional Information -->
+        <div class="form-section">
+            <h3><i class="fas fa-briefcase"></i> Lifestyle & Additional Information</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="occupation">Occupation</label>
+                    <input type="text" id="occupation" name="occupation" placeholder="Your profession or job title">
+                </div>
+                <div class="form-group">
+                    <label for="travel_history">Travel History (last 3 months)</label>
+                    <textarea id="travel_history" name="travel_history" rows="2" placeholder="Any international or domestic travel outside your home country/state"></textarea>
+                </div>
+            </div>
+            
+            <!-- Female-specific section -->
+            <div id="female_section" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Currently Pregnant</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="pregnant" value="no"> No</label>
+                            <label><input type="radio" name="pregnant" value="yes"> Yes</label>
+                            <label><input type="radio" name="pregnant" value="unknown"> Unsure</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="children">Number of Children</label>
+                        <input type="number" id="children" name="children" min="0" max="20">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Records & Medications -->
+        <div class="form-section">
+            <h3><i class="fas fa-pills"></i> Medical Records & Current Medications</h3>
+            <div class="form-group">
+                <label for="emr_id">EMR/EHR ID (if available)</label>
+                <input type="text" id="emr_id" name="emr_id" placeholder="Electronic Medical Record ID for data integration">
+            </div>
+            <div class="form-group">
+                <label for="current_medications">Current Medications *</label>
+                <textarea id="current_medications" name="current_medications" rows="4" placeholder="List all current medications, supplements, and dosages. Include prescription and over-the-counter medications. If none, write 'None'." required></textarea>
+                <small class="form-note">This information is critical for drug interaction analysis and accurate diagnosis</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-arrow-right"></i> Continue to Vital Signs
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const genderSelect = document.getElementById('gender');
+    const femaleSection = document.getElementById('female_section');
+    
+    // Show/hide female-specific section
+    genderSelect.addEventListener('change', function() {
+        if (this.value === 'female') {
+            femaleSection.style.display = 'block';
+        } else {
+            femaleSection.style.display = 'none';
+        }
+    });
+    
+    // Form submission
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Registration...';
+        submitBtn.disabled = true;
+        
+        fetch('/save_registration', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response headers:', response.headers);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            return response.text().then(text => {
+                console.log('Raw response:', text);
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('Failed to parse JSON:', e);
+                    console.error('Response text:', text);
+                    throw new Error('Server returned invalid JSON: ' + text.substring(0, 100));
+                }
+            });
+        })
+        .then(data => {
+            console.log('Parsed data:', data);
+            if (data.success) {
+                window.location.href = '/step2';
+            } else {
+                alert('Error saving registration: ' + data.error);
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            alert('Error: ' + error.message);
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

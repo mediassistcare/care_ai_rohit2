@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Vital Signs - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-heartbeat"></i> Step 2: Comprehensive Vital Signs</h2>
+        <p>Please provide all available vital signs and physiological measurements</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 33.33%"></div>
+        </div>
+    </div>
+
+    <form id="vitalsForm" class="medical-form">
+        <!-- Primary Vital Signs -->
+        <div class="form-section">
+            <h3><i class="fas fa-thermometer-half"></i> Primary Vital Signs</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pulse_rate">Pulse Rate (bpm) *</label>
+                    <input type="number" id="pulse_rate" name="pulse_rate" min="30" max="200" required>
+                    <small class="form-note">Normal: 60-100 bpm</small>
+                </div>
+                <div class="form-group">
+                    <label for="heart_rate">Heart Rate (stethoscope) *</label>
+                    <input type="number" id="heart_rate" name="heart_rate" min="30" max="200" required>
+                    <small class="form-note">Should match pulse rate normally</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="systolic_bp">Systolic Blood Pressure *</label>
+                    <input type="number" id="systolic_bp" name="systolic_bp" min="60" max="250" required>
+                    <small class="form-note">Normal: 90-120 mmHg</small>
+                </div>
+                <div class="form-group">
+                    <label for="diastolic_bp">Diastolic Blood Pressure *</label>
+                    <input type="number" id="diastolic_bp" name="diastolic_bp" min="40" max="150" required>
+                    <small class="form-note">Normal: 60-80 mmHg</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="temperature">Temperature *</label>
+                    <input type="number" id="temperature" name="temperature" step="0.1" min="90" max="110" required>
+                </div>
+                <div class="form-group">
+                    <label for="temperature_unit">Temperature Unit *</label>
+                    <select id="temperature_unit" name="temperature_unit" required>
+                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                        <option value="celsius">Celsius (°C)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="oxygen_saturation">Oxygen Saturation (SpO2) *</label>
+                    <input type="number" id="oxygen_saturation" name="oxygen_saturation" min="70" max="100" required>
+                    <small class="form-note">Normal: 95-100%</small>
+                </div>
+                <div class="form-group">
+                    <label for="blood_sugar">Blood Sugar (mg/dL)</label>
+                    <input type="number" id="blood_sugar" name="blood_sugar" min="40" max="600">
+                    <small class="form-note">Fasting: 70-100, Random: <140</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Physical Measurements -->
+        <div class="form-section">
+            <h3><i class="fas fa-weight"></i> Physical Measurements</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="height">Height *</label>
+                    <input type="number" id="height" name="height" step="0.1" min="50" max="250" required>
+                </div>
+                <div class="form-group">
+                    <label for="height_unit">Height Unit *</label>
+                    <select id="height_unit" name="height_unit" required>
+                        <option value="cm">Centimeters (cm)</option>
+                        <option value="inches">Inches</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="weight">Weight *</label>
+                    <input type="number" id="weight" name="weight" step="0.1" min="20" max="300" required>
+                </div>
+                <div class="form-group">
+                    <label for="weight_unit">Weight Unit *</label>
+                    <select id="weight_unit" name="weight_unit" required>
+                        <option value="kg">Kilograms (kg)</option>
+                        <option value="lbs">Pounds (lbs)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="bmi-display" id="bmi_display" style="display: none;">
+                <h4>BMI Calculation</h4>
+                <div class="bmi-result">
+                    <span class="bmi-value" id="bmi_value">--</span>
+                    <span class="bmi-category" id="bmi_category">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Body Composition -->
+        <div class="form-section">
+            <h3><i class="fas fa-chart-pie"></i> Body Composition (if available)</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="muscle_mass">Muscle Mass (%)</label>
+                    <input type="number" id="muscle_mass" name="muscle_mass" step="0.1" min="10" max="60">
+                    <small class="form-note">From body composition scale</small>
+                </div>
+                <div class="form-group">
+                    <label for="fat_mass">Fat Mass (%)</label>
+                    <input type="number" id="fat_mass" name="fat_mass" step="0.1" min="5" max="60">
+                    <small class="form-note">From body composition scale</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Tests -->
+        <div class="form-section">
+            <h3><i class="fas fa-file-medical"></i> Additional Tests & Documentation</h3>
+            
+            <div class="form-group">
+                <label>ECG Available</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="ecg_available" value="no"> No</label>
+                    <label><input type="radio" name="ecg_available" value="yes"> Yes - Normal</label>
+                    <label><input type="radio" name="ecg_available" value="abnormal"> Yes - Abnormal</label>
+                </div>
+            </div>
+            
+            <!-- Photo Documentation -->
+            <div class="form-group">
+                <h4><i class="fas fa-camera"></i> Visual Documentation</h4>
+                <p class="info-text">The following photos help with visual assessment (optional but recommended):</p>
+                
+                <div class="photo-section">
+                    <div class="photo-item">
+                        <label for="tongue_photo">Tongue Photography</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="tongue_photo" value="not_available"> Not Available</label>
+                            <label><input type="radio" name="tongue_photo" value="normal"> Normal Appearance</label>
+                            <label><input type="radio" name="tongue_photo" value="abnormal"> Abnormal (coated, discolored, lesions)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="photo-item">
+                        <label for="throat_photo">Throat Photography (open mouth)</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="throat_photo" value="not_available"> Not Available</label>
+                            <label><input type="radio" name="throat_photo" value="normal"> Normal Appearance</label>
+                            <label><input type="radio" name="throat_photo" value="abnormal"> Abnormal (redness, swelling, spots)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="photo-item">
+                        <label for="eye_photo">Eye Photography</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="eye_photo" value="not_available"> Not Available</label>
+                            <label><input type="radio" name="eye_photo" value="normal"> Normal Appearance</label>
+                            <label><input type="radio" name="eye_photo" value="abnormal"> Abnormal (redness, discharge, yellowing)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="vitals-summary" id="vitals_summary" style="display: none;">
+            <h3><i class="fas fa-clipboard-check"></i> Vital Signs Summary</h3>
+            <div class="summary-grid" id="summary_content"></div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="window.location.href='/step1'">
+                <i class="fas fa-arrow-left"></i> Back to Registration
+            </button>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-arrow-right"></i> Continue to Follow-up Questions
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const heightInput = document.getElementById('height');
+    const weightInput = document.getElementById('weight');
+    const heightUnitSelect = document.getElementById('height_unit');
+    const weightUnitSelect = document.getElementById('weight_unit');
+    const bmiDisplay = document.getElementById('bmi_display');
+    const bmiValue = document.getElementById('bmi_value');
+    const bmiCategory = document.getElementById('bmi_category');
+    
+    // BMI calculation
+    function calculateBMI() {
+        const height = parseFloat(heightInput.value);
+        const weight = parseFloat(weightInput.value);
+        const heightUnit = heightUnitSelect.value;
+        const weightUnit = weightUnitSelect.value;
+        
+        if (height && weight) {
+            let heightCm = height;
+            let weightKg = weight;
+            
+            // Convert to metric
+            if (heightUnit === 'inches') {
+                heightCm = height * 2.54;
+            }
+            if (weightUnit === 'lbs') {
+                weightKg = weight * 0.453592;
+            }
+            
+            // Calculate BMI
+            const heightM = heightCm / 100;
+            const bmi = weightKg / (heightM * heightM);
+            
+            bmiValue.textContent = bmi.toFixed(1);
+            
+            // Determine category
+            let category = '';
+            let categoryClass = '';
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                categoryClass = 'underweight';
+            } else if (bmi < 25) {
+                category = 'Normal weight';
+                categoryClass = 'normal';
+            } else if (bmi < 30) {
+                category = 'Overweight';
+                categoryClass = 'overweight';
+            } else {
+                category = 'Obese';
+                categoryClass = 'obese';
+            }
+            
+            bmiCategory.textContent = category;
+            bmiCategory.className = 'bmi-category ' + categoryClass;
+            bmiDisplay.style.display = 'block';
+        } else {
+            bmiDisplay.style.display = 'none';
+        }
+    }
+    
+    // Add event listeners for BMI calculation
+    [heightInput, weightInput, heightUnitSelect, weightUnitSelect].forEach(element => {
+        element.addEventListener('input', calculateBMI);
+        element.addEventListener('change', calculateBMI);
+    });
+    
+    // Form validation and summary
+    function updateVitalsSummary() {
+        const formData = new FormData(document.getElementById('vitalsForm'));
+        const summary = document.getElementById('summary_content');
+        const vitalsSection = document.getElementById('vitals_summary');
+        
+        let summaryHTML = '';
+        let hasData = false;
+        
+        // Check key vitals
+        const keyVitals = [
+            ['pulse_rate', 'Pulse Rate', 'bpm'],
+            ['systolic_bp', 'Blood Pressure', 'mmHg (systolic)'],
+            ['diastolic_bp', '', 'mmHg (diastolic)'],
+            ['temperature', 'Temperature', '°'],
+            ['oxygen_saturation', 'Oxygen Saturation', '%']
+        ];
+        
+        keyVitals.forEach(([field, label, unit]) => {
+            const value = formData.get(field);
+            if (value && label) {
+                summaryHTML += `<div class="summary-item"><strong>${label}:</strong> ${value} ${unit}</div>`;
+                hasData = true;
+            }
+        });
+        
+        if (hasData) {
+            summary.innerHTML = summaryHTML;
+            vitalsSection.style.display = 'block';
+        }
+    }
+    
+    // Update summary on input changes
+    document.getElementById('vitalsForm').addEventListener('input', updateVitalsSummary);
+    
+    // Form submission
+    document.getElementById('vitalsForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Vital Signs...';
+        submitBtn.disabled = true;
+        
+        fetch('/save_vitals', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '/step3';
+            } else {
+                alert('Error saving vital signs: ' + data.error);
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Complaints - Care Diagnostics{% endblock %}
+
+{% block content %}
+<div class="step-container">
+    <div class="step-header">
+        <h2><i class="fas fa-comment-medical"></i> Step 4: Describe Your Symptoms</h2>
+        <p>Please describe your current symptoms or health concerns in your own words. Our AI will analyze your description to better understand your condition.</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 66.67%"></div>
+        </div>
+    </div>
+
+    <form id="complaints-form" class="medical-form">
+        <div class="form-section">
+            <h3><i class="fas fa-edit"></i> Your Health Concerns</h3>
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Please be detailed:</strong> Describe your symptoms, when they started, how severe they are, what makes them better or worse, and any other relevant details.
+            </div>
+            
+            <div class="form-group">
+                <label for="complaint_text">
+                    <strong>Describe your current symptoms or health concerns:</strong>
+                    <span class="required-indicator">*</span>
+                </label>
+                <textarea 
+                    id="complaint_text" 
+                    name="complaint_text" 
+                    rows="8" 
+                    placeholder="Please describe in detail:
+• What symptoms are you experiencing?
+• When did they start?
+• How severe are they (mild, moderate, severe)?
+• What makes them better or worse?
+• Any associated symptoms?
+• How are they affecting your daily life?
+
+Example: 'I have been experiencing severe headaches for the past 3 days. They start in the morning and get worse throughout the day. The pain is throbbing and located mainly on the right side of my head. Bright lights make it worse, and lying down in a dark room helps a little. I also feel nauseous and have been having trouble sleeping.'"
+                    required
+                    maxlength="2000"></textarea>
+                <small class="form-note">Be as specific as possible - this helps our AI provide better analysis</small>
+                <div class="character-counter">
+                    <span id="char-count">0</span>/2000 characters
+                </div>
+            </div>
+
+            <!-- Additional Questions -->
+            <div class="form-group">
+                <label>
+                    <strong>How long have you been experiencing these symptoms?</strong>
+                </label>
+                <select name="symptom_duration" required>
+                    <option value="">Select duration</option>
+                    <option value="less_than_24_hours">Less than 24 hours</option>
+                    <option value="1_3_days">1-3 days</option>
+                    <option value="4_7_days">4-7 days</option>
+                    <option value="1_2_weeks">1-2 weeks</option>
+                    <option value="2_4_weeks">2-4 weeks</option>
+                    <option value="1_3_months">1-3 months</option>
+                    <option value="3_6_months">3-6 months</option>
+                    <option value="more_than_6_months">More than 6 months</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <strong>How would you rate your overall pain/discomfort level?</strong>
+                </label>
+                <div class="pain-scale">
+                    <div class="scale-container">
+                        <input type="range" id="pain_level" name="pain_level" min="0" max="10" value="0" step="1">
+                        <div class="scale-labels">
+                            <span>0 - No pain</span>
+                            <span id="pain-value">0</span>
+                            <span>10 - Worst pain</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <strong>Are your symptoms:</strong>
+                </label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="symptom_pattern" value="constant" required>
+                        <span>Constant (always present)</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="symptom_pattern" value="intermittent" required>
+                        <span>Intermittent (come and go)</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="symptom_pattern" value="getting_worse" required>
+                        <span>Getting progressively worse</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="symptom_pattern" value="getting_better" required>
+                        <span>Getting better</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="analysis-loading" class="loading-container" style="display: none;">
+            <div class="loading-content">
+                <i class="fas fa-brain fa-spin fa-2x"></i>
+                <h3>Analyzing Your Symptoms</h3>
+                <p>Our AI is processing your description and extracting medical information...</p>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div id="analysis-results" class="analysis-section" style="display: none;">
+            <h3><i class="fas fa-search-plus"></i> AI Analysis of Your Symptoms</h3>
+            <div id="structured-analysis"></div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="window.location.href='/step3'">
+                <i class="fas fa-arrow-left"></i> Back to Questions
+            </button>
+            <button type="submit" class="btn-primary btn-analysis">
+                <i class="fas fa-brain"></i> Generate AI Analysis of Your Symptoms
+            </button>
+        </div>
+        
+        <!-- Continue Workflow Section (shown after complaint saved) -->
+        <div class="continue-actions" id="continue-actions" style="display: none;">
+            <h3><i class="fas fa-check-circle"></i> Complaint Saved Successfully</h3>
+            <p class="continue-note">Your symptoms have been recorded. Click below to proceed with comprehensive AI analysis.</p>
+            <button type="button" class="btn-large btn-primary" onclick="proceedToAnalysis()">
+                <i class="fas fa-microscope"></i> Proceed to Detailed Analysis
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const complaintText = document.getElementById('complaint_text');
+    const charCount = document.getElementById('char-count');
+    const painLevel = document.getElementById('pain_level');
+    const painValue = document.getElementById('pain-value');
+    const form = document.getElementById('complaints-form');
+
+    // Character counter
+    complaintText.addEventListener('input', function() {
+        const count = this.value.length;
+        charCount.textContent = count;
+        
+        if (count > 1800) {
+            charCount.style.color = '#e74c3c';
+        } else if (count > 1500) {
+            charCount.style.color = '#f39c12';
+        } else {
+            charCount.style.color = '#27ae60';
+        }
+    });
+
+    // Pain scale
+    painLevel.addEventListener('input', function() {
+        painValue.textContent = this.value;
+        
+        // Color coding for pain levels
+        const level = parseInt(this.value);
+        if (level === 0) {
+            painValue.style.color = '#27ae60';
+        } else if (level <= 3) {
+            painValue.style.color = '#f39c12';
+        } else if (level <= 6) {
+            painValue.style.color = '#e67e22';
+        } else {
+            painValue.style.color = '#e74c3c';
+        }
+    });
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        // Show loading state
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        submitBtn.disabled = true;
+        
+        document.getElementById('analysis-loading').style.display = 'block';
+        
+        const formData = new FormData(this);
+        
+        fetch('/save_complaints', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Response:', data);
+            
+            document.getElementById('analysis-loading').style.display = 'none';
+            
+            if (data.success) {
+                if (data.structured_data) {
+                    showAnalysisResults(data.structured_data);
+                }
+                
+                // Show continue button instead of auto-redirect
+                showContinueButton();
+            } else {
+                alert('Error saving complaints: ' + (data.error || 'Unknown error'));
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('analysis-loading').style.display = 'none';
+            alert('Error: ' + error.message);
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+});
+
+function showAnalysisResults(structuredData) {
+    const resultsDiv = document.getElementById('analysis-results');
+    const analysisDiv = document.getElementById('structured-analysis');
+    
+    let analysisHtml = '';
+    
+    if (structuredData.chief_complaint) {
+        analysisHtml += `
+            <div class="analysis-item">
+                <h4><i class="fas fa-stethoscope"></i> Chief Complaint</h4>
+                <p>${structuredData.chief_complaint}</p>
+            </div>
+        `;
+    }
+    
+    if (structuredData.medical_labels && structuredData.medical_labels.length > 0) {
+        analysisHtml += `
+            <div class="analysis-item">
+                <h4><i class="fas fa-tags"></i> Medical Terms Identified</h4>
+                <div class="tags">
+                    ${structuredData.medical_labels.map(label => `<span class="medical-tag">${label}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (structuredData.urgency_level) {
+        const urgencyClass = structuredData.urgency_level === 'critical' ? 'danger' : 
+                           structuredData.urgency_level === 'high' ? 'warning' : 'info';
+        analysisHtml += `
+            <div class="analysis-item">
+                <h4><i class="fas fa-exclamation-triangle"></i> Urgency Level</h4>
+                <span class="urgency-badge ${urgencyClass}">${structuredData.urgency_level.toUpperCase()}</span>
+            </div>
+        `;
+    }
+    
+    if (structuredData.red_flags && structuredData.red_flags.length > 0) {
+        analysisHtml += `
+            <div class="analysis-item alert-danger">
+                <h4><i class="fas fa-exclamation-triangle"></i> Important Alerts</h4>
+                <ul>
+                    ${structuredData.red_flags.map(flag => `<li>${flag}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    analysisDiv.innerHTML = analysisHtml;
+    resultsDiv.style.display = 'block';
+}
+
+function showContinueButton() {
+    // Hide the original form actions
+    const formActions = document.querySelector('.form-actions');
+    formActions.style.display = 'none';
+    
+    // Show the continue actions section
+    const continueActions = document.getElementById('continue-actions');
+    continueActions.style.display = 'block';
+}
+
+function proceedToAnalysis() {
+    window.location.href = '/step5';
+}
+
+function continueToDetailedAnalysis() {
+    window.location.href = '/step5';
+}
+</script>
+
+<style>
+.character-counter {
+    text-align: right;
+    margin-top: 5px;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.pain-scale {
+    margin: 15px 0;
+}
+
+.scale-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.scale-container input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: #ddd;
+    outline: none;
+}
+
+.scale-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+}
+
+#pain-value {
+    font-weight: bold;
+    font-size: 1.2em;
+    padding: 5px 10px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    min-width: 30px;
+    text-align: center;
+}
+
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.radio-option:hover {
+    background-color: #f8f9fa;
+}
+
+.analysis-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.analysis-item {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.analysis-item h4 {
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.medical-tag {
+    background: #3498db;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 15px;
+    font-size: 0.85em;
+}
+
+.urgency-badge {
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+.urgency-badge.info { background: #3498db; color: white; }
+.urgency-badge.warning { background: #f39c12; color: white; }
+.urgency-badge.danger { background: #e74c3c; color: white; }
+
+.alert-danger {
+    border-left-color: #e74c3c !important;
+    background-color: #fff5f5 !important;
+}
+
+.continue-actions {
+    margin-top: 30px;
+    text-align: center;
+    padding: 25px;
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+}
+
+.continue-actions h3 {
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.continue-actions h3 i {
+    color: #2ecc71;
+    font-size: 1.2em;
+}
+
+.btn-large {
+    padding: 15px 30px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    border: none;
+    background: #3498db;
+    color: white;
+    cursor: pointer;
+    min-width: 250px;
+}
+
+.btn-large:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    background: #2980b9;
+}
+
+.btn-analysis {
+    background: #3498db;
+    border: none;
+    padding: 12px 25px;
+    font-size: 1.05em;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-analysis:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+.continue-note {
+    margin: 0 0 20px 0;
+    font-size: 0.95em;
+    opacity: 0.9;
+    font-style: italic;
+    line-height: 1.4;
+}
+</style>
+{% endblock %}
